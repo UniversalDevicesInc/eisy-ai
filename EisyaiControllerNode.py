@@ -31,6 +31,10 @@ class EisyaiControllerNode(udi_interface.Node):
         self.poly.subscribe(polyglot.CUSTOMDATA, self.customDataHandler)
         self.poly.subscribe(polyglot.DISCOVER, self.discover)
         self.poly.subscribe(polyglot.BONJOUR, self.__bonjourHandler)
+        # Only delivered when the plugin's server entry has fileManager: true.
+        # Older udi_interface releases have no FILES topic.
+        if hasattr(polyglot, 'FILES'):
+            self.poly.subscribe(polyglot.FILES, self.__filesHandler)
         self.configDone = threading.Condition()
         self.configDoneAlready = False
 
@@ -55,6 +59,21 @@ class EisyaiControllerNode(udi_interface.Node):
             LOGGER.warn(str(ex))
 
         return True
+
+    def __filesHandler(self, changes):
+        """A File Manager upload/rename/delete happened. The event says only
+        that something changed, so ask the chat runtime to rescan the folder
+        instead of replaying the change log -- see
+        unified.attachment_inbox. Files that can't be attached yet (nobody
+        chatting, or the runtime not up) stay put and are picked up on the
+        next chat turn."""
+        try:
+            from unified.attachment_inbox import notify_uploaded_files
+        except ImportError:
+            LOGGER.warning('File uploaded, but this nucore-ai version has no attachment support')
+            return
+        if not notify_uploaded_files():
+            LOGGER.info('File change noted; it will be attached at the next chat turn')
 
     def __bonjourHandler(self, message):
         try:

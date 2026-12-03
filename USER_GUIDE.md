@@ -151,7 +151,7 @@ needed):
 
 | Command | What it does |
 |---|---|
-| `/sessions` | Lists your saved sessions in the current mode, marking which one is current. |
+| `/sessions` | Lists your saved sessions in the current mode, with how many files are attached to each, marking which one is current. |
 | `/new-session` | Starts a fresh, empty session. Your previous one isn't lost, just no longer active. |
 | `/load-session <id>` | Switches to a saved session by id, replaying its history. |
 | `/rename-session <id> <name>` | Gives a saved session a memorable name. |
@@ -159,6 +159,8 @@ needed):
 | `/delete-all-sessions` | Removes every saved session in the current mode, then starts fresh. |
 | `/compact-session` | Summarizes older turns right away to free up room. |
 | `/session-stats` | Shows how full the session's context is, split by system prompt, tools and history, plus recent token usage. |
+| `/attachments` | Lists the files attached to the current session. See [Attaching files to a session](#attaching-files-to-a-session). |
+| `/remove-attachment <id>` | Removes one attached file from the current session. |
 
 Customer and developer mode sessions are entirely separate — `/sessions` and the other commands
 only ever act on whichever mode you're currently in. If a session command says session
@@ -216,7 +218,8 @@ How to read it:
 - **The parts table** -- where the context goes:
   - *system section N* -- the instructions eisy-ai sends with every request. In customer mode
     these are separate blocks (the static rules and device database, the routines database, and
-    a small volatile block with the time and your preferences); developer mode has one block.
+    a small volatile block with the time, your preferences and the list of files attached to the
+    session); developer mode has one block.
     Blocks are listed separately because each is cached on its own, and a change to one only
     re-reads what comes after it.
   - *tools (N)* -- the definitions of the actions the model may take. Identical on every request.
@@ -257,6 +260,103 @@ What to do with it:
   `history_token_budget`.
 
 Nothing is sent to the model to produce this report, and the numbers are never shown to the model.
+
+#### Attaching files to a session
+
+You can give eisy-ai a document to work from — a device manual, a log file, a spreadsheet, a
+screenshot of an error — and then ask about it in your own words. Attachments belong to the session
+you're chatting in and work the same way in customer and developer mode.
+
+**How to attach a file**
+
+1. In eisy-ui, open eisy-ai's **File Manager** and upload the file (drag it in, or use the upload
+   button).
+2. A moment later eisy-ai confirms in the chat, and the file disappears from the File Manager —
+   it now lives with your session:
+
+   > *Attached to this session: [1] manual.pdf (12 pages). Use /attachments to list them or
+   > /remove-attachment <id> to remove one.*
+3. Ask your question: "What does the manual say about resetting the thermostat?" You don't need to
+   mention the file's id or tell eisy-ai to open it.
+
+Which session gets the file: the one in the conversation you most recently chatted in, in the mode
+you were using. If nobody is chatting when you upload, the file waits in the File Manager and is
+attached when you next send a message. You can upload several files at once.
+
+**What you can attach**
+
+| File | What eisy-ai does with it |
+|---|---|
+| Text, Markdown, JSON, YAML, XML, logs, CSV | Reads it as text. |
+| Word (`.docx`) | Reads the text, keeping headings, lists and tables. |
+| Excel (`.xlsx`) | Reads every sheet as a table of values (what a cell *shows*, not its formula). |
+| PDF | Reads its text. With an AI model that can view PDFs, it is also shown the pages themselves, so charts, diagrams and scanned pages work too. |
+| Image (PNG, JPEG, GIF, WebP) | Shows it to the AI model. Needs a model that can look at images. |
+
+Not supported: older `.doc`, `.xls` and `.ppt` files (save them as `.docx`, `.xlsx` or PDF first),
+other image formats such as BMP, SVG, TIFF or HEIC (save as PNG or JPEG), and password-protected
+files.
+
+**How eisy-ai uses your files**
+
+- Short text files are placed in front of the AI model along with your messages. Longer ones are
+  read in pieces, only as far as needed to answer you. Either way you don't have to do anything.
+- **Images and PDF pages are shown once**, with the message you send right after attaching them.
+  After that the model remembers what it said about them but can't look at them again — resending
+  them with every message would use up the session. A PDF's *text* stays available for the whole
+  session; an image or a scanned page doesn't, so if you need another look, remove the attachment
+  and upload it again.
+- Anything you attach is sent to your AI provider as part of the conversation, like any message you
+  type. Don't attach files holding passwords or keys you wouldn't paste into the chat.
+- Large attachments use up the session's context as they're read. `/session-stats` shows how full
+  the session is, and `/compact-session` or `/new-session` frees room.
+
+**Limits**
+
+| Limit | Value |
+|---|---|
+| Size of one file | 25 MB |
+| Files in one session | 50, and 100 MB in total |
+| An image | 5 MB |
+| PDF pages shown to the model | up to 40 pages and 20 MB (a longer PDF is read as text only) |
+
+**If a file can't be attached**
+
+It stays in the File Manager and the chat tells you why, for example:
+
+| Message says | What to do |
+|---|---|
+| *too large* / *would exceed this session's limit* | Upload a smaller file, or remove something with `/remove-attachment` first. |
+| *the AI model in use can't look at images* | Use a model that supports images (your administrator sets this), or describe the image in text. |
+| *no extractable text (it may be a scan), and the AI model in use can't read PDF pages directly* | Use a model that can view PDFs, or upload a text version of the document. |
+| *this PDF is password-protected* / *couldn't be opened* | Remove the password or upload an unprotected copy. |
+| *…files aren't supported* | Convert it to a supported type (see the table above). |
+
+Delete the rejected file from the File Manager when you're done with it — eisy-ai leaves it there so
+you can see what was refused.
+
+**Managing attachments**
+
+- `/attachments` lists the files attached to the current session:
+
+  ```
+  | id | name        | type  | characters |
+  | 1  | manual.pdf  | pdf   | 41,230     |
+  | 2  | error.png   | image | —          |
+  ```
+  Images show a dash because they have no text.
+- `/remove-attachment <id>` removes one (for example `/remove-attachment 2`).
+- `/sessions` shows how many files each saved session holds.
+- An attachment belongs to **one session only**: it isn't visible from your other sessions, and it
+  is deleted when you `/delete-session` or `/delete-all-sessions` — upload it again where you need
+  it. `/new-session` starts without any attachments (the previous session keeps its own).
+
+> **Setting it up.** Attachments need the File Manager to be enabled for the eisy-ai plugin and the
+> optional PDF, Word and Excel readers to be installed on your eisy — see "For installers" under
+> [Attaching files in README.md](README.md#attaching-files). A missing reader only disables its own
+> file type; whether images and PDF pages can be shown depends on the AI model your administrator
+> configured (the profile's `supports_images` and `supports_pdf` settings, see
+> [POLYGLOT_CONFIG.md](POLYGLOT_CONFIG.md)).
 
 ### 2.3 Modes: Customer vs. Developer
 

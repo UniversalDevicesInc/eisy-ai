@@ -11,6 +11,11 @@ from unified.provider_clients import build_provider_clients_from_runtime_config
 
 SUPPORTED_PROVIDERS = {"anthropic", "openai", "grok"}
 
+# The plugin's File Manager folder. Files a customer uploads there are attached
+# to their current chat session and then removed -- see nucore-ai's
+# unified.attachment_inbox.
+FILES_DIR = Path(__file__).resolve().parent / "files"
+
 
 def _resolve_startup_notice(runtime_config: dict, env: dict[str, str]) -> str | None:
     """Returns a human-readable notice if eisy-ai can't fully start as
@@ -115,6 +120,7 @@ def start_eisyai(runtime_config: dict, polyglot) -> str | None:
     preferences_dir.mkdir(parents=True, exist_ok=True)
     sessions_dir = data_dir / "sessions"
     sessions_dir.mkdir(parents=True, exist_ok=True)
+    FILES_DIR.mkdir(parents=True, exist_ok=True)
     logs_dir = home_directory / "logs"
     logs_dir.mkdir(parents=True, exist_ok=True)
     log_file = logs_dir / "eisyai.log"
@@ -131,6 +137,7 @@ def start_eisyai(runtime_config: dict, polyglot) -> str | None:
     args.runtime_config = runtime_config
     args.preferences_dir = str(preferences_dir)
     args.session_persist_dir = str(sessions_dir)
+    args.attachment_inbox_dir = str(FILES_DIR)
 #### Use these for TCP/WebSocket connections instead of Unix socket
 #    ssl_certfile, ssl_keyfile = _ensure_ssl_files(home_directory / "data" / "ssl")
 #    args.websocket_port = 8000

@@ -188,12 +188,12 @@ As long as you're signed in, each mode (customer and developer) keeps its own co
 history — and, separately, can hold more than one *named* session, the way browser tabs or
 documents do. Your current session keeps growing as you talk, survives reconnecting, and (on
 installations with persistent session storage turned on) survives a full restart of eisy-ai
-itself. Eight commands manage it, each sent as a message containing *only* the command (plus an id
+itself. These commands manage it, each sent as a message containing *only* the command (plus an id
 and/or name where one is needed):
 
 | Command | What it does |
 |---|---|
-| `/sessions` | Lists your saved sessions in the current mode as a table (id, name, description), marking which one is current. |
+| `/sessions` | Lists your saved sessions in the current mode as a table (id, name, description, including how many files are attached), marking which one is current. |
 | `/new-session` | Starts a fresh, empty session in the current mode. Your previous one isn't lost — it's just no longer the one you're talking in. |
 | `/load-session <id>` | Switches to a saved session by its id (see `/sessions`), replaying its history so you can pick back up where you left off. |
 | `/rename-session <id> <name>` | Gives a saved session a more memorable name than "Session 3". |
@@ -201,6 +201,8 @@ and/or name where one is needed):
 | `/delete-all-sessions` | Removes every saved session in the current mode at once, then starts a fresh empty one in its place — you always have at least one. |
 | `/compact-session` | Summarizes your current session's older turns right away, to free up room, even if it isn't full yet. |
 | `/session-stats` | Shows how much of the model's context this session uses (system prompt, tools, history), plus recent token usage and cache hits. |
+| `/attachments` | Lists the files attached to your current session. See [Attaching files](#attaching-files). |
+| `/remove-attachment <id>` | Removes one attached file from your current session by its id (see `/attachments`). |
 
 Customer and developer mode sessions are entirely separate: `/sessions` only shows (and
 `/new-session`/`/load-session`/etc. only act on) the mode you're currently in.
@@ -221,6 +223,39 @@ the last request's cache reads/writes and hit rate; session totals including an 
 compactions; and the last five requests. Component sizes are scaled to the provider's real token
 count for the last request when one is comparable, otherwise labelled as estimates. See
 [USER_GUIDE.md](USER_GUIDE.md#seeing-how-full-a-session-is-session-stats) for how to read each part.
+
+---
+
+## Attaching files
+
+You can give eisy-ai a document to work from — a manual, a log, a spreadsheet — by uploading it in
+eisy-ai's **File Manager**. The file is attached to the session you're currently chatting in and then
+disappears from the File Manager; eisy-ai confirms in the chat ("*Attached to this session: …*"), and
+you can then ask about it in your own words.
+
+- **Supported:** text, Markdown, JSON, logs, CSV, Word (`.docx`), Excel (`.xlsx`), PDFs, and — with an
+  AI model that can look at them — images (PNG, JPEG, GIF, WebP) and scanned PDFs. Older
+  `.doc`/`.xls`/`.ppt` files aren't supported — save those as `.docx`/`.xlsx`/PDF first. A file that
+  can't be attached is left in the File Manager and the chat says why (for example, an image when the
+  model in use can't view images).
+- **Images and PDF pages are shown once.** The model sees an image (or a PDF's pages, up to 40 pages /
+  20 MB) together with your next message, then not again — a long conversation would otherwise resend
+  it with every message. A PDF's *text* stays available for the rest of the session; an image or a
+  scan doesn't, so if you need another look, remove and re-attach it. Image files up to 5 MB.
+- **Sessions:** an attachment belongs to one session only. It is deleted when that session is
+  (`/delete-session`, `/delete-all-sessions`) and isn't visible from your other sessions — attach it
+  again where you need it. If you upload while nobody is signed in to chat, the file waits in the File
+  Manager and is attached at your next message.
+- **Limits:** 25 MB per file, 50 files and 100 MB per session.
+- `/attachments` lists a session's files and `/remove-attachment <id>` removes one.
+
+See [USER_GUIDE.md](USER_GUIDE.md#attaching-files-to-a-session) for a walkthrough, what each file type
+does, and what to do when a file is refused.
+
+**For installers:** this needs the plugin's server entry to have `fileManager: true` and `nucore-ai`
+4.4.0 or later (pinned in `requirements.txt`). The file readers come from the eisy's own FreeBSD
+packages, not from `requirements.txt`: `py312-pypdf` (PDF), `py312-python-docx` (Word) and
+`py312-openpyxl` (Excel). A missing package only disables its own file type, and the chat says so.
 
 ---
 

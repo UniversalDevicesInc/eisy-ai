@@ -7,6 +7,7 @@ data/
 *.key
 *.pem
 persist/
+files/
 store_entry.json
 *.lock
 *.pid
