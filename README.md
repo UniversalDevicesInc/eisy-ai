@@ -491,13 +491,17 @@ All configured as part of generating your plugin:
   (your plugin's code never needs to hand-check whether it's authenticated yet); you set the real
   client id/secret only after install.
 - **Webhooks** — for a plugin that needs to *receive* pushed calls from a third-party service
-  (not just call out to one). Requires your eisy to already have remote access configured — eisy-ai
-  can't verify or turn that on for you. eisy-ai generates the plugin's webhook address and a shared
-  secret (new on every start) for you, so incoming calls without the secret are ignored. The plugin's
+  (not just call out to one). Requires your eisy to already have remote access configured on the
+  portal the plugin uses — eisy-ai can't verify or turn that on for you. eisy-ai asks you which
+  portal the plugin's webhook address should use: my.isy.io (production), dev.isy.io (development),
+  or "configurable", which lets whoever installs the plugin pick between those two in its settings
+  (a field named `webhook_host`; restart the plugin after changing it). eisy-ai generates the
+  webhook address and a shared secret (new on every start) for you, so incoming calls without the
+  secret are ignored. The plugin's
   Controller also gets a **Test webhook** button: press it after installing and it sends a test call
   to the plugin's own address and waits for it to come back through the portal. The result shows as
   Success, Timeout, Failure, "Remote connection offline" (remote access isn't active on
-  my.isy.io) or "Not authorized" (this eisy isn't in your portal account, licensed and authorized).
+  that portal) or "Not authorized" (this eisy isn't in your portal account, licensed and authorized).
 - **AI tools** — your plugin can declare its own callable capabilities, which show up to
   customers the same way any other plugin's features do.
 - **Typed configuration fields** — beyond simple text fields, a plugin's settings page can offer

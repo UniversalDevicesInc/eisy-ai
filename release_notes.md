@@ -1,5 +1,20 @@
 # Release Notes
 
+## 2.7.0 - 2026-12-09
+
+Picks up nucore-ai 4.6.0.
+
+### In eisy-ai
+
+- Require `nucore-ai>=4.6.0` (was `>=4.5.0`).
+- README, "Advanced plugin features": the **Webhooks** bullet now explains that eisy-ai asks which portal the plugin's webhook address uses (my.isy.io, dev.isy.io, or configurable by the installer through a `webhook_host` setting) and that "Remote connection offline" refers to that portal.
+
+### From nucore-ai 4.6.0 (2026-12-09)
+
+- The webhook portal is now the developer's choice instead of a guess from the eisy's store. When a plugin receives webhooks, plugin authoring asks which portal to use and will not generate the plugin until it is told: `my.isy.io` (production), `dev.isy.io` (development), or `configurable`. The generated plugin's "remote connection offline" message names the chosen portal.
+- With `configurable`, the generated plugin gets a `webhook_host` setting on its configuration page (default `my.isy.io`), documented there, that accepts only `my.isy.io` or `dev.isy.io`; an empty or unsupported value is logged as an error and falls back to `my.isy.io`. After changing it, restart the plugin so the new address is registered with the third-party service.
+- **Upgrade note:** a webhook plugin generated with nucore-ai 4.5.0 has no stored portal choice, so refreshing its boilerplate now returns an error asking for a choice and a one-time full regeneration. Webhook plugins from before 4.5.0 are unaffected.
+
 ## 2.6.0 - 2026-12-09
 
 Picks up nucore-ai 4.4.1 and 4.5.0.
