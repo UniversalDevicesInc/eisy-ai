@@ -253,7 +253,7 @@ See [USER_GUIDE.md](USER_GUIDE.md#attaching-files-to-a-session) for a walkthroug
 does, and what to do when a file is refused.
 
 **For installers:** this needs the plugin's server entry to have `fileManager: true` and `nucore-ai`
-4.4.0 or later (pinned in `requirements.txt`). The file readers come from the eisy's own FreeBSD
+4.4.1 or later (pinned in `requirements.txt`). The file readers come from the eisy's own FreeBSD
 packages, not from `requirements.txt`: `py312-pypdf` (PDF), `py312-python-docx` (Word) and
 `py312-openpyxl` (Excel). A missing package only disables its own file type, and the chat says so.
 
@@ -492,7 +492,12 @@ All configured as part of generating your plugin:
   client id/secret only after install.
 - **Webhooks** — for a plugin that needs to *receive* pushed calls from a third-party service
   (not just call out to one). Requires your eisy to already have remote access configured — eisy-ai
-  can't verify or turn that on for you.
+  can't verify or turn that on for you. eisy-ai generates the plugin's webhook address and a shared
+  secret (new on every start) for you, so incoming calls without the secret are ignored. The plugin's
+  Controller also gets a **Test webhook** button: press it after installing and it sends a test call
+  to the plugin's own address and waits for it to come back through the portal. The result shows as
+  Success, Timeout, Failure, "Remote connection offline" (remote access isn't active on
+  my.isy.io) or "Not authorized" (this eisy isn't in your portal account, licensed and authorized).
 - **AI tools** — your plugin can declare its own callable capabilities, which show up to
   customers the same way any other plugin's features do.
 - **Typed configuration fields** — beyond simple text fields, a plugin's settings page can offer
