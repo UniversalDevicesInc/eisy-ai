@@ -198,8 +198,8 @@ def start_eisyai(runtime_config: dict, polyglot) -> str | None:
         search_engine = runtime_config.get("search_engine")
         search_engine_api_key = resolve_env_placeholder(runtime_config.get("search_engine_api_key"), dict(os.environ))
 
-        # The proxy's real externally-reachable address -- "0.0.0.0" below is
-        # a *bind* address, not something a client can ever connect to.
+        # The proxy's real externally-reachable address -- the wildcard bind
+        # address below is not something a client can ever connect to.
         # "eisy.local" is the one stable, known hostname for this device (it's
         # also the TLS cert's own CN, see _ensure_ssl_files above). nucore-ai's
         # MCP server only ever binds a Unix socket and has no way to know this
@@ -257,7 +257,9 @@ def start_eisyai(runtime_config: dict, polyglot) -> str | None:
         direct_hub_address = DirectHubAddressResolver(polyglot)
 
         proxy_args = _build_proxy_parser().parse_args([])
-        proxy_args.host = "0.0.0.0"
+        # None (not "0.0.0.0" or "::") so asyncio binds both an IPv4 and an
+        # IPv6 listener; asyncio forces IPV6_V6ONLY on a lone "::" socket.
+        proxy_args.host = None
         proxy_args.port = mcp_proxy_port
         proxy_args.unix_socket_path = mcp_unix_socket_path
         proxy_args.ssl_certfile = str(ssl_certfile)

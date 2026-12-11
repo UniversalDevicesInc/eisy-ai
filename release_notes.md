@@ -1,5 +1,11 @@
 # Release Notes
 
+## 2.7.1 - 2026-12-11
+
+### In eisy-ai
+
+- The MCP server's network listener (port 8260) now accepts IPv6 connections as well as IPv4. It was bound to `0.0.0.0`, which is IPv4-only; it now binds all interfaces on both families.
+
 ## 2.7.0 - 2026-12-09
 
 Picks up nucore-ai 4.6.0.

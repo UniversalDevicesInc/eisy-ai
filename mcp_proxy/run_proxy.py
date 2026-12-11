@@ -33,7 +33,12 @@ logger = get_logger(__name__)
 
 def _build_proxy_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Run the network-facing MCP proxy")
-    parser.add_argument("--host", type=str, default="0.0.0.0", help="Address to bind the TCP listener to.")
+    parser.add_argument(
+        "--host",
+        type=str,
+        default=None,
+        help="Address to bind the TCP listener to. Default: all interfaces, both IPv4 and IPv6.",
+    )
     parser.add_argument("--port", type=int, default=8260, help="TCP port to bind the proxy to.")
     parser.add_argument(
         "--unix-socket-path",
@@ -111,7 +116,7 @@ def main(
         "call_plugin) is reachable by anyone who can reach %s:%s with no "
         "credential at all. This must only run on a controlled test box.",
         type(auth_hook).__name__,
-        args.host,
+        args.host or "all interfaces",
         args.port,
     )
 
