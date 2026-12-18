@@ -1,5 +1,19 @@
 # Release Notes
 
+## 2.7.4 - 2026-12-17
+
+Picks up nucore-ai 4.7.0.
+
+### In eisy-ai
+
+- Require `nucore-ai>=4.7.0` (was `>=4.6.4`), which brings in the 4.7.0 changes below.
+
+### From nucore-ai 4.7.0 (2026-12-17)
+
+- Stop plugin-authoring updates from wasting a full payload on an evidence refusal after a restart. The evidence ledger that `generate_plugin_scaffold` checks lives per connection and starts empty on every restart, while the saved conversation still shows earlier research, so a model updating an existing plugin skipped the discovery step, wrote the whole scaffold (about 50 KB, several minutes of silent generation), and was refused with "no evidence gathered this session"; it then fetched a page and wrote the whole payload again. A customer's update turn took over 10 minutes this way, and the UI froze and showed "Reset". `generate_plugin_scaffold` now also accepts the sources already recorded in the plugin's own `sources.md`, so updating a plugin this tool generated needs no new lookup; a new plugin, or one whose `sources.md` has no rows, still needs a discovery call first. An update that relies on `sources.md` gets no "Sources consulted" line in its `context.md` entry, since nothing new was consulted.
+- Tell the model the ledger state every turn. A new `EVIDENCE THIS CONNECTION` note at the end of the plugin-authoring system prompt says either "none gathered yet" (earlier history does not count; updating a plugin with a populated `sources.md` is exempt) or "N source(s) gathered". Rule 4 of the plugin-authoring prompt now names the `sources.md` exception. The customer tool set is unchanged.
+- Not changed, and still open: the "AI busy" animation is sent only at the start and end of a turn, so a turn with several minutes of silent tool-call generation sends the UI nothing in between.
+
 ## 2.7.3 - 2026-12-16
 
 Picks up nucore-ai 4.6.3 and 4.6.4.
