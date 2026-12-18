@@ -1,5 +1,18 @@
 # Release Notes
 
+## 2.7.5 - 2026-12-18
+
+Picks up nucore-ai 4.7.1.
+
+### In eisy-ai
+
+- Require `nucore-ai>=4.7.1` (was `>=4.7.0`), which brings in the 4.7.1 changes below.
+
+### From nucore-ai 4.7.1 (2026-12-18)
+
+- Teach developer mode about a property's optional `hide` field. A nodedef property with `"hide": true` is kept out of the UI but is still stored, usable in program conditions and usable as a command parameter's `init` source; many nodes use it for `ERR`, which drives the error badge. The plugin-authoring prompt did not mention it (only the design docs and the JSON schema did), so the model had to search the web to learn it. It now describes `hide` with its use cases (hidden `init` values, program-only values, a visible Formatted-Date backed by hidden Year/Month/Day) and says never to hide a nodedef's `ST` property. The text sits in the agent-guide block, so generated plugins' `docs/nucore_agent_guide.md` gets it too; the customer-mode prompt is unchanged. Reported by Javier Refuerzo.
+- `validate_profile` and `generate_plugin_scaffold` now reject a property whose `hide` is present but not a JSON boolean (for example `"hide": "true"`, copied from the string style of a command's `native`). Nothing checked this before, and the real hub does not treat a string as a boolean. `hide: true` and `hide: false` pass, and nothing else about profile handling changes: `hide` was never stripped or rejected.
+
 ## 2.7.4 - 2026-12-17
 
 Picks up nucore-ai 4.7.0.
