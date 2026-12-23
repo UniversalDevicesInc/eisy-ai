@@ -1,5 +1,17 @@
 # Release Notes
 
+## 2.7.7 - 2026-12-22
+
+Picks up nucore-ai 4.7.3.
+
+### In eisy-ai
+
+- Require `nucore-ai>=4.7.3` (was `>=4.7.2`), which brings in the 4.7.3 change below.
+
+### From nucore-ai 4.7.3 (2026-12-22)
+
+- Fix MCP sign-out not cancelling the sign-in. The MCP client was told it had succeeded, but its refresh token stayed usable for up to 30 days. Signing out before this update did not cancel that token.
+
 ## 2.7.6 - 2026-12-22
 
 **Security update. If you have `mcp_server: true`, update now.**
