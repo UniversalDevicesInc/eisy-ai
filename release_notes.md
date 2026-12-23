@@ -1,5 +1,22 @@
 # Release Notes
 
+## 2.7.6 - 2026-12-22
+
+**Security update. If you have `mcp_server: true`, update now.**
+
+Picks up nucore-ai 4.7.2.
+
+### In eisy-ai
+
+- Fix: MCP sign-in could be bypassed. Anyone who could reach port 8260 could use every MCP tool, including shell commands and device control, without signing in. This affects 2.1.0 through 2.7.5 with `mcp_server: true`. Until you have updated, set `mcp_server` to `false` and restart the plugin.
+- The MCP server now checks each sign-in token with eisy-ui on the device itself.
+- To look for use you don't recognize, check the plugin log (`logs/eisyai.log`), which records every shell command run through MCP.
+- Require `nucore-ai>=4.7.2` (was `>=4.7.1`), which brings in the 4.7.2 change below.
+
+### From nucore-ai 4.7.2 (2026-12-22)
+
+- `verify_bearer_token` now checks a token against the address it is given, never over the internal Unix socket, which does not check credentials.
+
 ## 2.7.5 - 2026-12-18
 
 Picks up nucore-ai 4.7.1.

@@ -22,6 +22,9 @@ from utils import get_logger
 
 logger = get_logger(__name__)
 
+# eisy-ui over TCP. Its internal Unix socket accepts any credential, so it can't check a token.
+_EISY_UI_URL = "https://127.0.0.1"
+
 
 class AuthHook(Protocol):
     async def authenticate(self, request: Request) -> bool:
@@ -50,7 +53,7 @@ class AllowAllAuthHook:
 
 class HubBearerAuthHook:
     """Phase 2's real hook: validates the ``Authorization: Bearer <token>``
-    header a client presents by replaying it against the hub's own
+    header a client presents by replaying it against eisy-ui's
     ``GET /rest/time`` (``NuCoreInterface.verify_bearer_token`` -- nucore-ai
     repo). Never invents a new credential of its own; the hub's real login
     is the only identity system this trusts, same as every other caller of
@@ -85,7 +88,7 @@ class HubBearerAuthHook:
         if expires_at is not None and expires_at > now:
             return True
 
-        result = await self._nucore_interface.verify_bearer_token(token)
+        result = await self._nucore_interface.verify_bearer_token(token, _EISY_UI_URL)
         if result is True:
             self._good_until[key] = now + self._ttl_seconds
             return True

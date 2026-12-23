@@ -60,7 +60,7 @@ class FakeNuCoreInterface:
         self.calls.append(("logout", refresh_token, base_url, access_token))
         return self.logout_result
 
-    async def verify_bearer_token(self, access_token):
+    async def verify_bearer_token(self, access_token, base_url):
         return True
 
 

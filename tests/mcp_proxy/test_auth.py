@@ -24,9 +24,11 @@ class _FakeNuCoreInterface:
     def __init__(self, result) -> None:
         self.result = result
         self.calls: list[str] = []
+        self.base_urls: list[str] = []
 
-    async def verify_bearer_token(self, access_token: str):
+    async def verify_bearer_token(self, access_token: str, base_url: str):
         self.calls.append(access_token)
+        self.base_urls.append(base_url)
         return self.result
 
 
@@ -35,6 +37,14 @@ async def test_hub_bearer_auth_hook_accepts_hub_confirmed_token():
     nucore_interface = _FakeNuCoreInterface(True)
     hook = HubBearerAuthHook(nucore_interface)
     assert await hook.authenticate(_request_with_auth_header("Bearer good-token")) is True
+
+
+@pytest.mark.asyncio
+async def test_hub_bearer_auth_hook_checks_the_token_with_eisy_ui():
+    nucore_interface = _FakeNuCoreInterface(True)
+    hook = HubBearerAuthHook(nucore_interface)
+    await hook.authenticate(_request_with_auth_header("Bearer good-token"))
+    assert nucore_interface.base_urls == ["https://127.0.0.1"]
 
 
 @pytest.mark.asyncio
