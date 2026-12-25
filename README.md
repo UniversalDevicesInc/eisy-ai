@@ -53,7 +53,7 @@ search tool is used automatically in either mode, and when customer mode's provi
     "plugin_authoring": {
       "enabled": true,
       "provider": "claude",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-sonnet-5-6",
       "api_key": "Replace_with_your_Anthropic_API_Key",
       "stream": true,
       "url": null,

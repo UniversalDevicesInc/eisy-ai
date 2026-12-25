@@ -5,7 +5,7 @@ import re
 import udi_interface, os, shutil, sys, json, time, threading
 LOGGER = udi_interface.LOGGER
 Custom = udi_interface.Custom
-from start_eisyai import start_eisyai
+from start_eisyai import model_upgrade_notice, start_eisyai
 
 DATA_PATH='./data'
 class EisyaiControllerNode(udi_interface.Node):
@@ -325,6 +325,12 @@ class EisyaiControllerNode(udi_interface.Node):
                 # (every mutation saves), so a stale one would otherwise
                 # never go away on its own.
                 self.poly.Notices.delete("Eisy AI")
+
+            upgrade = model_upgrade_notice(runtime_config)
+            if upgrade:
+                self.setNotices("Eisy AI model", upgrade)
+            else:
+                self.poly.Notices.delete("Eisy AI model")
             return True
 
         except Exception as ex:

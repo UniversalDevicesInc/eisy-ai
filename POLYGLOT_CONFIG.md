@@ -46,7 +46,7 @@ This configuration uses Claude as the LLM provider for both home automation as w
     "plugin_authoring": {
       "enabled": true,
       "provider": "claude",
-      "model": "claude-sonnet-5-5",
+      "model": "claude-sonnet-5-6",
       "api_key": "Replace_with_your_Anthropic_API_Key",
       "stream": true,
       "url": null,
@@ -120,7 +120,7 @@ Support for local LLM is in the works.
 
 # Example Models 
 `claude-haiku-5-5`
-`claude-sonnet-5-5`
+`claude-sonnet-5-6`
 `claude-haiku-4-5-20251001`
 `gpt-5.6-luna`
 `grok-4-fast`

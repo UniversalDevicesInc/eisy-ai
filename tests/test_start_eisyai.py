@@ -7,7 +7,31 @@ test and isn't touched by this function at all.
 
 from __future__ import annotations
 
-from start_eisyai import _resolve_startup_notice
+from start_eisyai import _resolve_startup_notice, model_upgrade_notice
+
+
+def test_sonnet_5_5_notice_names_only_enabled_profiles_using_it():
+    runtime_config = {
+        "nucore_runtime": {
+            "unified": {"model": "claude-sonnet-5-5"},
+            "plugin_authoring": {"model": "claude-sonnet-5-5", "enabled": False},
+        }
+    }
+    notice = model_upgrade_notice(runtime_config)
+    assert "claude-sonnet-5-6" in notice
+    assert "for unified:" in notice
+    assert "plugin_authoring" not in notice
+
+
+def test_other_models_get_no_upgrade_notice():
+    runtime_config = {
+        "nucore_runtime": {
+            "unified": {"model": "claude-sonnet-5-6"},
+            "plugin_authoring": {"provider": "claude"},
+        }
+    }
+    assert model_upgrade_notice(runtime_config) is None
+    assert model_upgrade_notice({}) is None
 
 
 def test_no_key_and_mcp_server_true_is_mcp_only_notice():

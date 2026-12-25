@@ -1,5 +1,20 @@
 # Release Notes
 
+## 2.7.8 - 2026-12-25
+
+Picks up nucore-ai 4.7.4.
+
+### In eisy-ai
+
+- When the plugin starts with a profile set to `claude-sonnet-5-5`, it now shows a notice suggesting `claude-sonnet-5-6`, which has the same token cost. Your configuration is not changed.
+- The configuration examples in the README, User Guide and Polyglot configuration page now use `claude-sonnet-5-6`.
+- Require `nucore-ai>=4.7.4` (was `>=4.7.3`), which brings in the 4.7.4 changes below.
+
+### From nucore-ai 4.7.4 (2026-12-25)
+
+- Developer mode now knows how to give a plugin its own AI tools, for answers the assistant has to ask the plugin for, such as holiday dates or a list of upcoming events. It leaves them off unless the plugin needs them.
+- Fix AI tools in a generated plugin never answering. If the request handler was left out, an empty one was written and every call timed out. Developer mode now requires the handler. If you have such a plugin, ask developer mode to add it.
+
 ## 2.7.7 - 2026-12-22
 
 Picks up nucore-ai 4.7.3.

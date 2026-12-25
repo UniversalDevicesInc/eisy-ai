@@ -84,7 +84,7 @@ llama.cpp-compatible server), so have that provider's API key ready before you s
        "plugin_authoring": {
          "enabled": true,
          "provider": "claude",
-         "model": "claude-sonnet-5-5",
+         "model": "claude-sonnet-5-6",
          "api_key": "Replace_with_your_Anthropic_API_Key",
          "stream": true,
          "max_tokens": 64000,

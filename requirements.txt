@@ -1,5 +1,5 @@
 udi_interface>=3.4.10
-nucore-ai>=4.7.3
+nucore-ai>=4.7.4
 starlette
 uvicorn
 httpx

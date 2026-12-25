@@ -43,6 +43,25 @@ def _resolve_startup_notice(runtime_config: dict, env: dict[str, str]) -> str | 
     )
 
 
+def model_upgrade_notice(runtime_config: dict) -> str | None:
+    """Returns a suggestion to move off claude-sonnet-5-5, or None when no
+    enabled profile uses it."""
+    profiles = [
+        name
+        for name, profile in (runtime_config.get("nucore_runtime") or {}).items()
+        if isinstance(profile, dict)
+        and profile.get("enabled", True)
+        and "sonnet-5-5" in str(profile.get("model"))
+    ]
+    if not profiles:
+        return None
+    return (
+        "Consider using claude-sonnet-5-6 instead of claude-sonnet-5-5 for "
+        f"{', '.join(profiles)}: it has the same token cost. Change \"model\" in "
+        "Configuration, then restart the plugin."
+    )
+
+
 def _ensure_ssl_files(ssl_dir: Path) -> tuple[Path, Path]:
     ssl_dir.mkdir(parents=True, exist_ok=True)
     ssl_certfile = ssl_dir / "cert.pem"
