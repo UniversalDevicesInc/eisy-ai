@@ -179,7 +179,8 @@ def start_eisyai(runtime_config: dict, polyglot) -> str | None:
 
     args.backend_api_base_url = "unix:///tmp/eisyui-listener"
     args.backend_api_username = "eisyai"
-    args.backend_api_password = "rules"
+    # The socket ignores it, but nucore-ai blocks and redacts any text containing it, so keep it unique.
+    args.backend_api_password = "eisyai-unix-socket-ignores-this-password"
 
     notice = _resolve_startup_notice(runtime_config, dict(os.environ))
     # Only spawn the chat thread when it actually has what it needs --

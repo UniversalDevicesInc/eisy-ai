@@ -1,5 +1,17 @@
 # Release Notes
 
+## 2.7.9 - 2026-12-29
+
+### In eisy-ai
+
+- Fix developer mode refusing to save or package a plugin with "appears to contain a configured secret value" when no secret was in it. Any text containing the word "rules" was refused, and the assistant saw that word as `[REDACTED]` in attached files and saved chats.
+- A chat saved before this update may still contain `[REDACTED]`. Start a new chat, attach your file again, and check files already generated for `[REDACTED]`.
+
+### From nucore-ai 4.7.5
+
+- Fix updating a plugin, even just its help text, replacing its start-up and polling code with empty stubs. The plugin still showed Connected but stopped updating. Code that an update doesn't change is now kept.
+- This does not restore code already lost. Recover it from a backup, git, a packaged archive or the chat history.
+
 ## 2.7.8 - 2026-12-25
 
 Picks up nucore-ai 4.7.4.
